@@ -10,8 +10,8 @@ build-backend = "hatchling.build"
 requires = ["hatchling"]
 
 [tool.pixi.workspace]
-channels = ["conda-forge"]
-platforms = ["osx-arm64"]
+channels = ["https://prefix.dev/conda-forge"]
+platforms = ["osx-arm64", "linux-64"]
 
 [tool.pixi.pypi-dependencies]
 camera_recorder = { path = ".", editable = true }
@@ -19,6 +19,21 @@ simplecv = { git = "https://github.com/pablovela5620/simplecv.git" }
 
 [tool.pixi.tasks]
 record = { cmd = "python tools/record_cameras.py", description = "Record cameras using the camera_recorder package." }
+test-cameras = { cmd = "python tools/test_cameras.py", description = "Test available cameras and visualize feeds in Rerun." }
+
+[tool.pixi.feature.dev.tasks]
+_lint = { cmd = "ruff check .", description = "Check code for linting errors." }
+_lint-fix = { cmd = "ruff check --fix .", description = "Fix linting errors automatically." }
+_format = { cmd = "ruff format .", description = "Format code using ruff formatter." }
+_format-check = { cmd = "ruff format --check .", description = "Check if code is properly formatted." }
+check-all = { cmd = "echo 'All checks passed!'", depends-on = [
+    "_lint",
+    "_format-check",
+], description = "Run all code quality checks." }
+fix-all = { depends-on = [
+    "_lint-fix",
+    "_format",
+], description = "Fix all linting and formatting issues." }
 
 [tool.pixi.feature.dev.dependencies]
 beartype = ">=0.19.0,<0.20"

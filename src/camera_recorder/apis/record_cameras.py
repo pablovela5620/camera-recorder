@@ -13,9 +13,7 @@ from camera_recorder.cameras.multicam import MultiWebcamSource
 from camera_recorder.configs.camera_rigs_config import living_room_rig
 
 
-def resize_with_aspect_ratio(
-    image: np.ndarray, max_width: int | None = None, max_height: int | None = None
-) -> np.ndarray:
+def resize_with_aspect_ratio(image: np.ndarray, max_width: int | None = None, max_height: int | None = None) -> np.ndarray:
     """
     Resize image while maintaining aspect ratio within the given maximum dimensions.
 
@@ -104,9 +102,7 @@ def record_cameras(cfg: RecordConfig) -> None:
         while True:
             bgr_list: list[UInt8[np.ndarray, "original_h original_w 3"]] = camera_sources.read()
             rgb_list = [cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB) for bgr in bgr_list]
-            resized_frames: list[UInt8[np.ndarray, "new_h new_w 3"]] = [
-                resize_with_aspect_ratio(frame, max_width=640) for frame in rgb_list
-            ]
+            resized_frames: list[UInt8[np.ndarray, "new_h new_w 3"]] = [resize_with_aspect_ratio(frame, max_width=640) for frame in rgb_list]
 
             # Setup script - runs only on first iteration
             if idx == 0:
