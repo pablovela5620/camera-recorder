@@ -102,7 +102,5 @@ def test_cameras(cfg: TestCamerasConfig) -> None:
         # Log summary to Rerun
         rr.log(
             "test_summary",
-            rr.TextLog(
-                f"Test completed: {len(available_cameras)} cameras, {frame_count} frames, {frame_count / elapsed_time_s:.1f} FPS avg"
-            ),
+            rr.TextLog(f"Test completed: {len(available_cameras)} cameras, {frame_count} frames, {frame_count / elapsed_time_s:.1f} FPS avg"),
         )

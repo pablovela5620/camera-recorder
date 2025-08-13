@@ -19,6 +19,7 @@ simplecv = { git = "https://github.com/pablovela5620/simplecv.git" }
 
 [tool.pixi.tasks]
 record = { cmd = "python tools/record_cameras.py", description = "Record cameras using the camera_recorder package." }
+save-and-view = { cmd = "python tools/record_cameras.py --save-dir data/rrd-files", description = "Save recorded footage and view it in Rerun." }
 test-cameras = { cmd = "python tools/test_cameras.py", description = "Test available cameras and visualize feeds in Rerun." }
 
 [tool.pixi.feature.dev.tasks]

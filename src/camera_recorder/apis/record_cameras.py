@@ -1,5 +1,7 @@
 import time
 from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
 from typing import Literal
 
 import av
@@ -55,7 +57,7 @@ def resize_with_aspect_ratio(
 
 
 def setup_encoding_pipeline(
-    resized_frames: list[UInt8[np.ndarray, "new_h new_w 3"]],
+    resized_frames: list[UInt8[np.ndarray, "new_h new_w 3"]], fps: int = 30
 ) -> tuple[av.container.Container, list[av.stream.Stream]]:
     """
     Setup H.264 encoding pipeline for multiple camera streams.
@@ -71,7 +73,7 @@ def setup_encoding_pipeline(
 
     streams = []
     for i, frame in enumerate(resized_frames):
-        stream = container.add_stream("libx264", rate=30)
+        stream = container.add_stream("libx264", rate=fps)
         stream.width = frame.shape[1]
         stream.height = frame.shape[0]
         # TODO(#10090): Rerun Video Streams don't support b-frames yet.
@@ -89,6 +91,29 @@ def setup_encoding_pipeline(
 class RecordConfig:
     rr_config: RerunTyroConfig
     camera_sources: Literal["multiwebcam"] = "multiwebcam"
+    save_dir: Path | None = None
+    max_width: int = 640
+
+
+def _timestamp_rrd_path(save_dir: Path) -> Path:
+    """Create .rrd path like YYYY-mm-dd_HH-MM-SS_rr{rr.__version__}.rrd under save_dir.
+
+    If a file already exists with this name, append a numeric suffix to avoid clobbering.
+    """
+    timestamp: str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    rr_version: str = rr.__version__.replace(".", "_")
+    base_name: str = f"{timestamp}_rr_{rr_version}.rrd"
+
+    candidate = save_dir / base_name
+    if not candidate.exists():
+        return candidate
+
+    suffix = 1
+    while True:
+        candidate = save_dir / f"{timestamp}_rr{rr_version}-{suffix}.rrd"
+        if not candidate.exists():
+            return candidate
+        suffix += 1
 
 
 def record_cameras(cfg: RecordConfig) -> None:
@@ -97,6 +122,17 @@ def record_cameras(cfg: RecordConfig) -> None:
             camera_sources: MultiWebcamSource = living_room_rig()
         case _:
             raise ValueError(f"Unknown camera source: {cfg}")
+
+    if cfg.save_dir is not None:
+        save_dir = Path(cfg.save_dir)
+        save_dir.mkdir(parents=True, exist_ok=True)
+        rrd_path = _timestamp_rrd_path(save_dir)
+        rr.set_sinks(
+            # Connect to a local viewer using the default URL
+            rr.GrpcSink(),
+            # Write data to a unique .rrd file in the chosen directory
+            rr.FileSink(str(rrd_path)),
+        )
 
     idx = 0
     container = None
@@ -108,7 +144,7 @@ def record_cameras(cfg: RecordConfig) -> None:
             bgr_list: list[UInt8[np.ndarray, "original_h original_w 3"]] = camera_sources.read()
             rgb_list = [cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB) for bgr in bgr_list]
             resized_frames: list[UInt8[np.ndarray, "new_h new_w 3"]] = [
-                resize_with_aspect_ratio(frame, max_width=640) for frame in rgb_list
+                resize_with_aspect_ratio(frame, max_width=cfg.max_width) for frame in rgb_list
             ]
 
             # Setup script - runs only on first iteration
@@ -132,6 +168,7 @@ def record_cameras(cfg: RecordConfig) -> None:
             idx += 1
 
     except KeyboardInterrupt:
+        print(f"Saved RRD to {rrd_path}")
         camera_sources.stop()
         # Flush all streams
         if streams is not None:

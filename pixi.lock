@@ -1416,7 +1416,7 @@ packages:
 - pypi: ./
   name: camera-recorder
   version: 0.1.0
-  sha256: b5b1a34c57fc140db3bac435c055f90feb432b066b3fc2dc2f3803b6ffb7b873
+  sha256: 6772a5b825632daea6efedd12647e79219c17881aefbbade87f910da4ee8be3f
   requires_python: '>=3.11'
   editable: true
 - pypi: https://files.pythonhosted.org/packages/f1/6a/1766f8c163951a3c9aeb30a4e6f5de9b2eed8389e3906c4cf30fcb475be6/casefy-1.1.0-py3-none-any.whl
