@@ -12,7 +12,7 @@ from simplecv.rerun_log_utils import RerunTyroConfig
 class TestCamerasConfig:
     rr_config: RerunTyroConfig
     max_camera_index: int = 10
-    test_duration_seconds: float = 5.0
+    test_duration_seconds: float = 4.0
     display_resolution: bool = True
 
 

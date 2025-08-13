@@ -5,6 +5,6 @@ from camera_recorder.cameras.single_source import WebcamSource, WebcamSourceConf
 def living_room_rig() -> MultiWebcamSource:
     camera_sources: list[WebcamSource] = [
         WebcamSource(WebcamSourceConfig(camera_index=0)),
-        WebcamSource(WebcamSourceConfig(camera_index=2)),
+        WebcamSource(WebcamSourceConfig(camera_index=1)),
     ]
     return MultiWebcamSource(MultiCamConfig(source_list=camera_sources))

@@ -6,6 +6,7 @@ import av
 import cv2
 import numpy as np
 import rerun as rr
+from av.container.output import OutputContainer
 from jaxtyping import UInt8
 from simplecv.rerun_log_utils import RerunTyroConfig
 
@@ -13,7 +14,9 @@ from camera_recorder.cameras.multicam import MultiWebcamSource
 from camera_recorder.configs.camera_rigs_config import living_room_rig
 
 
-def resize_with_aspect_ratio(image: np.ndarray, max_width: int | None = None, max_height: int | None = None) -> np.ndarray:
+def resize_with_aspect_ratio(
+    image: np.ndarray, max_width: int | None = None, max_height: int | None = None
+) -> np.ndarray:
     """
     Resize image while maintaining aspect ratio within the given maximum dimensions.
 
@@ -51,18 +54,20 @@ def resize_with_aspect_ratio(image: np.ndarray, max_width: int | None = None, ma
     return image  # Return original if already smaller than max dimensions
 
 
-def setup_encoding_pipeline(resized_frames: list[np.ndarray]) -> tuple[av.container.Container, list[av.stream.Stream]]:
+def setup_encoding_pipeline(
+    resized_frames: list[UInt8[np.ndarray, "new_h new_w 3"]],
+) -> tuple[av.container.Container, list[av.stream.Stream]]:
     """
     Setup H.264 encoding pipeline for multiple camera streams.
 
     Args:
-        resized_frames: List of frames from all cameras to determine dimensions
+        resized_frames: List of resized frames from all cameras to determine dimensions
 
     Returns:
         Tuple of (container, list of streams) - one stream per camera
     """
     av.logging.set_level(av.logging.VERBOSE)
-    container = av.open("/dev/null", "w", format="h264")  # Use AnnexB H.264 stream
+    container: OutputContainer = av.open("/dev/null", "w", format="h264")  # Use AnnexB H.264 stream
 
     streams = []
     for i, frame in enumerate(resized_frames):
@@ -102,7 +107,9 @@ def record_cameras(cfg: RecordConfig) -> None:
         while True:
             bgr_list: list[UInt8[np.ndarray, "original_h original_w 3"]] = camera_sources.read()
             rgb_list = [cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB) for bgr in bgr_list]
-            resized_frames: list[UInt8[np.ndarray, "new_h new_w 3"]] = [resize_with_aspect_ratio(frame, max_width=640) for frame in rgb_list]
+            resized_frames: list[UInt8[np.ndarray, "new_h new_w 3"]] = [
+                resize_with_aspect_ratio(frame, max_width=640) for frame in rgb_list
+            ]
 
             # Setup script - runs only on first iteration
             if idx == 0:
