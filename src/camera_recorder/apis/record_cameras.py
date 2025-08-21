@@ -168,8 +168,9 @@ def record_cameras(cfg: RecordConfig) -> None:
             idx += 1
 
     except KeyboardInterrupt:
-        print(f"Saved RRD to {rrd_path}")
         camera_sources.stop()
+        if cfg.save_dir is not None:
+            print(f"Saved RRD to {rrd_path}")
         # Flush all streams
         if streams is not None:
             for i, stream in enumerate(streams):
