@@ -19,6 +19,19 @@ simplecv = { git = "https://github.com/pablovela5620/simplecv.git" }
 
 [tool.pixi.tasks]
 record = { cmd = "python tools/record_cameras.py", description = "Record cameras using the camera_recorder package." }
+record-multicam = { cmd = "python tools/record_cameras.py --camera-sources auto_discovery", description = "Record using auto-discovered multiCam devices." }
+record-ios = { cmd = "python tools/record_cameras.py --camera-sources ios_multicam", description = "Record using configured iOS multiCam devices." }
+record-mixed = { cmd = "python tools/record_cameras.py --camera-sources mixed", description = "Record using mixed webcam and iOS devices." }
+
+# Recording without Rerun (no visualization)
+record-no-viz = { cmd = "python tools/record_cameras.py --no-use-rerun", description = "Record without Rerun visualization." }
+record-multicam-no-viz = { cmd = "python tools/record_cameras.py --camera-sources auto_discovery --no-use-rerun", description = "Record multiCam devices without visualization." }
+
+# Recording to MP4 files
+record-mp4 = { cmd = "python tools/record_cameras.py --save-mp4 --no-use-rerun", description = "Record directly to MP4 files without visualization." }
+record-multicam-mp4 = { cmd = "python tools/record_cameras.py --camera-sources auto_discovery --save-mp4 --no-use-rerun", description = "Record multiCam devices to MP4 files." }
+record-mixed-mp4 = { cmd = "python tools/record_cameras.py --camera-sources mixed --save-mp4", description = "Record mixed cameras to MP4 files (with Rerun for webcams)." }
+
 test-cameras = { cmd = "python tools/test_cameras.py", description = "Test available cameras and visualize feeds in Rerun." }
 
 [tool.pixi.feature.dev.tasks]
@@ -44,6 +57,7 @@ dev = { features = ["dev"] }
 
 [tool.pixi.dependencies]
 av = ">=15.0.0,<16"
+zeroconf = ">=0.132.0,<1.0"
 
 [tool.ruff]
 line-length = 150
